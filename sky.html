@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+function postOpenLink(rawUrl){
+  if(typeof rawUrl!=='string'||!rawUrl)return false;
+  try{
+    var u=new URL(rawUrl,document.baseURI);
+    if(u.protocol!=='http:'&&u.protocol!=='https:')return false;
+    window.parent.postMessage({'type':'robinCanvasOpenLink','url':u.href},'*');
+    return true;
+  }catch(e){return false;}
+}
+var nativeOpen=window.open;
+window.open=function(url){
+  if(url!==undefined&&url!==null&&postOpenLink(String(url)))return null;
+  return nativeOpen.apply(window,arguments);
+};
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null){
+    if(postOpenLink(a.href))event.preventDefault();
+    return;
+  }
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>في سما معمولة لينا إحنا الاتنين</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+    
+    <style>
+        /* إعدادات الخط والخلفية الأساسية */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0b0d24 0%, #171238 45%, #26143b 78%, #4b234d 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* تأثير اهتزاز عند إدخال باسورد خطأ */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            15%, 45%, 75% { transform: translateX(-8px); }
+            30%, 60%, 90% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* تأثير طفو الهلال */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(-6deg); }
+            50% { transform: translateY(-10px) rotate(-2deg); }
+        }
+        .animate-float {
+            animation: float 4.5s ease-in-out infinite;
+        }
+
+        /* وميض النجوم في الخلفية */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 0.9; transform: scale(1.2); }
+        }
+        .bg-star {
+            position: fixed;
+            background-color: #ffffff;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            animation-delay: var(--delay);
+        }
+
+        /* توهج النجوم التفاعلية عند إضاءتها */
+        .star-btn {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+            cursor: pointer;
+            transform-origin: center;
+        }
+        .star-btn:hover {
+            transform: scale(1.18);
+        }
+        .star-btn:active {
+            transform: scale(0.95);
+        }
+        .star-dim {
+            fill: #64748b;
+            filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.15));
+            opacity: 0.65;
+        }
+        .star-lit {
+            fill: #facc15;
+            filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.9)) drop-shadow(0 0 22px rgba(251, 191, 36, 0.6));
+            opacity: 1;
+        }
+
+        /* خطوط القلب المتصلة */
+        .constellation-line {
+            stroke: #fbbf24;
+            stroke-width: 2;
+            stroke-linecap: round;
+            opacity: 0;
+            filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.8));
+            transition: opacity 0.8s ease;
+        }
+        .constellation-line.visible {
+            opacity: 0.85;
+        }
+
+        /* تعبئة القلب عند اكتمال الـ 10 نجوم */
+        .heart-glow-bg {
+            fill: rgba(136, 19, 55, 0);
+            transition: fill 1.2s ease, filter 1.2s ease;
+        }
+        .heart-glow-bg.visible {
+            fill: rgba(159, 18, 57, 0.28);
+            filter: drop-shadow(0 0 25px rgba(225, 29, 72, 0.35));
+        }
+
+        /* ظهور الرسالة بسلاسة */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.55s ease-out forwards;
+        }
+
+        /* تأثير القلوب والنجوم المتطايرة في الاحتفال */
+        @keyframes floatUpAndFade {
+            0% {
+                transform: translateY(0) scale(0.6) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-105vh) scale(1.3) rotate(25deg);
+                opacity: 0;
+            }
+        }
+        .celebration-particle {
+            position: fixed;
+            bottom: -40px;
+            pointer-events: none;
+            z-index: 50;
+            animation: floatUpAndFade var(--dur) ease-out forwards;
+        }
+
+        /* تخصيص الـ Scrollbar لنافذة الإعدادات */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(250, 204, 21, 0.4);
+            border-radius: 10px;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.relative{position:relative}.inset-0{inset:0px}.left-4{left:1rem}.top-4{top:1rem}.z-0{z-index:0}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.my-3{margin-top:0.75rem;margin-bottom:0.75rem}.my-4{margin-top:1rem;margin-bottom:1rem}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.aspect-square{aspect-ratio:1 / 1}.h-4{height:1rem}.h-5{height:1.25rem}.h-52{height:13rem}.h-6{height:1.5rem}.h-full{height:100%}.h-px{height:1px}.max-h-\[90vh\]{max-height:90vh}.min-h-\[76px\]{min-height:76px}.min-h-screen{min-height:100vh}.w-24{width:6rem}.w-48{width:12rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-full{width:100%}.max-w-\[130px\]{max-width:130px}.max-w-\[340px\]{max-width:340px}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.scale-95{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.resize-none{resize:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.overflow-hidden{overflow:hidden}.overflow-visible{overflow:visible}.overflow-y-auto{overflow-y:auto}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-t{border-top-width:1px}.border-amber-400\/25{border-color:rgb(251 191 36 / 0.25)}.border-amber-400\/40{border-color:rgb(251 191 36 / 0.4)}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.bg-\[\#161332\]{--tw-bg-opacity:1;background-color:rgb(22 19 50 / var(--tw-bg-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-400\/20{background-color:rgb(251 191 36 / 0.2)}.bg-black\/50{background-color:rgb(0 0 0 / 0.5)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/5{background-color:rgb(255 255 255 / 0.05)}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-gradient-to-l{background-image:linear-gradient(to left, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-400{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-transparent{--tw-gradient-from:transparent var(--tw-gradient-from-position);--tw-gradient-to:rgb(0 0 0 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-amber-400\/60{--tw-gradient-to:rgb(251 191 36 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(251 191 36 / 0.6) var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-transparent{--tw-gradient-to:transparent var(--tw-gradient-to-position)}.to-yellow-300{--tw-gradient-to:#fde047 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pr-1{padding-right:0.25rem}.pt-3{padding-top:0.75rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[11px\]{font-size:11px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-wide{letter-spacing:0.025em}.text-amber-100\/90{color:rgb(254 243 199 / 0.9)}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}.text-amber-200\/70{color:rgb(253 230 138 / 0.7)}.text-amber-200\/80{color:rgb(253 230 138 / 0.8)}.text-amber-200\/90{color:rgb(253 230 138 / 0.9)}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-white\/70{color:rgb(255 255 255 / 0.7)}.text-white\/75{color:rgb(255 255 255 / 0.75)}.text-white\/80{color:rgb(255 255 255 / 0.8)}.text-white\/90{color:rgb(255 255 255 / 0.9)}.text-white\/95{color:rgb(255 255 255 / 0.95)}.placeholder-slate-400::placeholder{--tw-placeholder-opacity:1;color:rgb(148 163 184 / var(--tw-placeholder-opacity, 1))}.opacity-0{opacity:0}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_6px_20px_rgba\(250\2c 204\2c 21\2c 0\.35\)\]{--tw-shadow:0 6px 20px rgba(250,204,21,0.35);--tw-shadow-colored:0 6px 20px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_8px_25px_rgba\(250\2c 204\2c 21\2c 0\.35\)\]{--tw-shadow:0 8px 25px rgba(250,204,21,0.35);--tw-shadow-colored:0 8px 25px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.drop-shadow-\[0_0_15px_rgba\(250\2c 204\2c 21\2c 0\.45\)\]{--tw-drop-shadow:drop-shadow(0 0 15px rgba(250,204,21,0.45));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-\[0_0_18px_rgba\(251\2c 191\2c 36\2c 0\.65\)\]{--tw-drop-shadow:drop-shadow(0 0 18px rgba(251,191,36,0.65));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-\[0_0_25px_rgba\(250\2c 204\2c 21\2c 0\.75\)\]{--tw-drop-shadow:drop-shadow(0 0 25px rgba(250,204,21,0.75));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-md{--tw-drop-shadow:drop-shadow(0 4px 3px rgb(0 0 0 / 0.07)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.06));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-sm{--tw-drop-shadow:drop-shadow(0 1px 1px rgb(0 0 0 / 0.05));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-1000{transition-duration:1000ms}.duration-300{transition-duration:300ms}.duration-700{transition-duration:700ms}.hover\:scale-105:hover{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:bg-amber-400\/30:hover{background-color:rgb(251 191 36 / 0.3)}.hover\:bg-white\/10:hover{background-color:rgb(255 255 255 / 0.1)}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:from-amber-300:hover{--tw-gradient-from:#fcd34d var(--tw-gradient-from-position);--tw-gradient-to:rgb(252 211 77 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-yellow-200:hover{--tw-gradient-to:#fef08a var(--tw-gradient-to-position)}.hover\:text-amber-300:hover{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:opacity-95:hover{opacity:0.95}.hover\:shadow-\[0_10px_30px_rgba\(250\2c 204\2c 21\2c 0\.5\)\]:hover{--tw-shadow:0 10px 30px rgba(250,204,21,0.5);--tw-shadow-colored:0 10px 30px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:border-amber-400:focus{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.focus\:ring-4:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-amber-400\/50:focus{--tw-ring-color:rgb(251 191 36 / 0.5)}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}</style></head>
+<body class="relative flex flex-col items-center justify-center min-h-screen px-4 py-8">
+
+    <!-- حاوية نجوم الخلفية المتلألئة -->
+    <div id="bg-stars-container" class="fixed inset-0 pointer-events-none overflow-hidden z-0"><div class="bg-star" style="width: 2.88738px; height: 2.88738px; top: 14.6121%; left: 83.8044%; --duration: 4.712829206079775s; --delay: 0.13435472349232436s;"></div><div class="bg-star" style="width: 3.22148px; height: 3.22148px; top: 98.1696%; left: 92.7123%; --duration: 2.4996670683997952s; --delay: 1.80505109871142s;"></div><div class="bg-star" style="width: 2.68207px; height: 2.68207px; top: 74.4728%; left: 26.2831%; --duration: 4.331983219346671s; --delay: 1.6263033964122142s;"></div><div class="bg-star" style="width: 3.32942px; height: 3.32942px; top: 0.714033%; left: 78.5272%; --duration: 2.917204951158074s; --delay: 2.056570001075374s;"></div><div class="bg-star" style="width: 1.62454px; height: 1.62454px; top: 84.5269%; left: 28.4315%; --duration: 3.3870475356038137s; --delay: 0.06534125130481305s;"></div><div class="bg-star" style="width: 2.27319px; height: 2.27319px; top: 96.5875%; left: 17.1513%; --duration: 2.2017278799106963s; --delay: 2.963649969493168s;"></div><div class="bg-star" style="width: 2.63744px; height: 2.63744px; top: 32.8133%; left: 1.80427%; --duration: 4.539330745357193s; --delay: 3.5532298024213245s;"></div><div class="bg-star" style="width: 1.99187px; height: 1.99187px; top: 55.3579%; left: 36.3523%; --duration: 3.5464711120220693s; --delay: 1.6946539100337348s;"></div><div class="bg-star" style="width: 2.12026px; height: 2.12026px; top: 17.3549%; left: 95.0414%; --duration: 3.1384870415505635s; --delay: 0.20596894708712554s;"></div><div class="bg-star" style="width: 1.44676px; height: 1.44676px; top: 81.6775%; left: 40.0774%; --duration: 4.483934358815675s; --delay: 2.790399304486395s;"></div><div class="bg-star" style="width: 3.1081px; height: 3.1081px; top: 66.348%; left: 5.11275%; --duration: 3.183790883207916s; --delay: 0.8251668154655598s;"></div><div class="bg-star" style="width: 3.38492px; height: 3.38492px; top: 41.3837%; left: 9.07726%; --duration: 4.409415675966662s; --delay: 0.13985408264713373s;"></div><div class="bg-star" style="width: 2.5779px; height: 2.5779px; top: 31.4427%; left: 29.2754%; --duration: 2.846370382618739s; --delay: 2.051035256410859s;"></div><div class="bg-star" style="width: 1.27841px; height: 1.27841px; top: 16.2467%; left: 14.3038%; --duration: 2.950852418501264s; --delay: 3.8857246092895865s;"></div><div class="bg-star" style="width: 2.46444px; height: 2.46444px; top: 22.8679%; left: 5.17075%; --duration: 3.524243258695433s; --delay: 1.7055155300349814s;"></div><div class="bg-star" style="width: 3.15121px; height: 3.15121px; top: 75.6188%; left: 38.4463%; --duration: 3.296244065362518s; --delay: 2.418551410031814s;"></div><div class="bg-star" style="width: 3.10826px; height: 3.10826px; top: 12.4329%; left: 12.2206%; --duration: 3.5958707506161387s; --delay: 0.45047104733857646s;"></div><div class="bg-star" style="width: 1.79449px; height: 1.79449px; top: 44.7431%; left: 45.2773%; --duration: 4.12331175931571s; --delay: 1.7970167647502726s;"></div><div class="bg-star" style="width: 2.86417px; height: 2.86417px; top: 60.2582%; left: 72.14%; --duration: 4.874449650119526s; --delay: 2.4037454577023s;"></div><div class="bg-star" style="width: 3.35767px; height: 3.35767px; top: 87.3256%; left: 3.22582%; --duration: 4.21160337769066s; --delay: 2.559252054809076s;"></div><div class="bg-star" style="width: 1.43191px; height: 1.43191px; top: 96.392%; left: 79.5819%; --duration: 3.9729984457950707s; --delay: 3.529175703484546s;"></div><div class="bg-star" style="width: 2.69464px; height: 2.69464px; top: 64.8614%; left: 93.8669%; --duration: 2.999648918407176s; --delay: 1.274690752970142s;"></div><div class="bg-star" style="width: 1.04466px; height: 1.04466px; top: 40.6966%; left: 63.6279%; --duration: 4.928072489670408s; --delay: 1.5086021395484104s;"></div><div class="bg-star" style="width: 1.80091px; height: 1.80091px; top: 83.9812%; left: 42.5564%; --duration: 3.788192720049243s; --delay: 3.797061290440348s;"></div><div class="bg-star" style="width: 2.52174px; height: 2.52174px; top: 98.1166%; left: 34.0129%; --duration: 2.348620463103372s; --delay: 0.23428349551501748s;"></div><div class="bg-star" style="width: 1.8721px; height: 1.8721px; top: 51.6199%; left: 61.5899%; --duration: 3.1214393636700892s; --delay: 3.8166810000959424s;"></div><div class="bg-star" style="width: 3.08796px; height: 3.08796px; top: 57.6867%; left: 99.5404%; --duration: 3.0894631270166286s; --delay: 2.8815571175840766s;"></div><div class="bg-star" style="width: 1.22494px; height: 1.22494px; top: 67.5714%; left: 77.8395%; --duration: 4.7106981295345s; --delay: 1.4165783950790742s;"></div><div class="bg-star" style="width: 1.17557px; height: 1.17557px; top: 52.4142%; left: 86.5249%; --duration: 2.3631576128046623s; --delay: 3.0149222096341335s;"></div><div class="bg-star" style="width: 3.29322px; height: 3.29322px; top: 24.1133%; left: 65.4136%; --duration: 3.826130347806419s; --delay: 3.7496526525036415s;"></div><div class="bg-star" style="width: 3.2631px; height: 3.2631px; top: 66.0146%; left: 42.3121%; --duration: 2.22894631498319s; --delay: 3.214609256031171s;"></div><div class="bg-star" style="width: 3.32622px; height: 3.32622px; top: 75.5778%; left: 57.4094%; --duration: 3.675826628498545s; --delay: 0.28903950124305s;"></div><div class="bg-star" style="width: 2.47754px; height: 2.47754px; top: 30.3469%; left: 24.6638%; --duration: 4.885060557988357s; --delay: 0.966979437102804s;"></div><div class="bg-star" style="width: 1.59665px; height: 1.59665px; top: 60.7047%; left: 97.6739%; --duration: 4.356661032769251s; --delay: 1.0369148312944483s;"></div><div class="bg-star" style="width: 2.47959px; height: 2.47959px; top: 12.8561%; left: 85.5977%; --duration: 2.1985285513323385s; --delay: 3.404410390575439s;"></div><div class="bg-star" style="width: 3.11325px; height: 3.11325px; top: 6.0513%; left: 69.6077%; --duration: 4.182116438323096s; --delay: 3.347016538555854s;"></div><div class="bg-star" style="width: 3.29269px; height: 3.29269px; top: 3.94366%; left: 23.0943%; --duration: 2.7212510387850966s; --delay: 2.832137014080855s;"></div><div class="bg-star" style="width: 1.19223px; height: 1.19223px; top: 65.9746%; left: 49.6261%; --duration: 2.8356020280175s; --delay: 1.002476234054254s;"></div><div class="bg-star" style="width: 3.14149px; height: 3.14149px; top: 62.9527%; left: 92.7751%; --duration: 2.5749797018229637s; --delay: 0.6225630488402594s;"></div><div class="bg-star" style="width: 1.44247px; height: 1.44247px; top: 86.8251%; left: 24.6346%; --duration: 3.066488546484754s; --delay: 0.3244779080334643s;"></div><div class="bg-star" style="width: 3.13027px; height: 3.13027px; top: 26.0872%; left: 87.1805%; --duration: 3.244827937845979s; --delay: 0.7227237482439235s;"></div><div class="bg-star" style="width: 3.39194px; height: 3.39194px; top: 8.23674%; left: 33.6381%; --duration: 4.214066215414089s; --delay: 2.0948593918521308s;"></div><div class="bg-star" style="width: 3.17112px; height: 3.17112px; top: 3.11224%; left: 22.6013%; --duration: 3.4219181815086532s; --delay: 3.0869481798184077s;"></div><div class="bg-star" style="width: 3.23679px; height: 3.23679px; top: 86.2354%; left: 97.6003%; --duration: 4.733902791559269s; --delay: 3.4361547626454128s;"></div><div class="bg-star" style="width: 1.58447px; height: 1.58447px; top: 47.9521%; left: 53.1244%; --duration: 3.0645392419920734s; --delay: 1.7885703091954843s;"></div><div class="bg-star" style="width: 2.55291px; height: 2.55291px; top: 66.1875%; left: 8.67722%; --duration: 2.0948426482553324s; --delay: 0.566337348611218s;"></div><div class="bg-star" style="width: 3.26633px; height: 3.26633px; top: 26.8023%; left: 11.5454%; --duration: 4.979124813438092s; --delay: 2.1392792865642964s;"></div><div class="bg-star" style="width: 2.98528px; height: 2.98528px; top: 34.3681%; left: 70.6882%; --duration: 4.199230137555069s; --delay: 3.1103056679035657s;"></div><div class="bg-star" style="width: 1.76438px; height: 1.76438px; top: 28.0231%; left: 44.988%; --duration: 3.1251023790394132s; --delay: 2.075306184728895s;"></div><div class="bg-star" style="width: 2.04545px; height: 2.04545px; top: 35.279%; left: 3.55686%; --duration: 4.69491955253847s; --delay: 2.9964233563964315s;"></div><div class="bg-star" style="width: 1.28374px; height: 1.28374px; top: 16.1353%; left: 42.942%; --duration: 2.006693783656922s; --delay: 3.861880090009114s;"></div><div class="bg-star" style="width: 2.8119px; height: 2.8119px; top: 18.884%; left: 80.4171%; --duration: 3.922251867115153s; --delay: 1.7753200363596595s;"></div><div class="bg-star" style="width: 2.65633px; height: 2.65633px; top: 17.5814%; left: 41.9844%; --duration: 3.6188052172879734s; --delay: 1.6964929858060254s;"></div><div class="bg-star" style="width: 2.82939px; height: 2.82939px; top: 71.8433%; left: 23.5926%; --duration: 2.943715127125751s; --delay: 1.453981390946768s;"></div><div class="bg-star" style="width: 3.06165px; height: 3.06165px; top: 47.8288%; left: 18.9892%; --duration: 2.7955261353026573s; --delay: 2.6145537679772337s;"></div><div class="bg-star" style="width: 1.39554px; height: 1.39554px; top: 15.3471%; left: 98.6378%; --duration: 2.2827461182640603s; --delay: 2.1763521389439084s;"></div><div class="bg-star" style="width: 3.17272px; height: 3.17272px; top: 88.2295%; left: 77.3761%; --duration: 3.789992965189748s; --delay: 3.9224581782493866s;"></div><div class="bg-star" style="width: 1.74757px; height: 1.74757px; top: 39.825%; left: 69.8718%; --duration: 3.089601537181392s; --delay: 2.133123789843746s;"></div><div class="bg-star" style="width: 1.98483px; height: 1.98483px; top: 91.2615%; left: 0.807634%; --duration: 4.292648359053518s; --delay: 3.9913427001640804s;"></div><div class="bg-star" style="width: 2.95599px; height: 2.95599px; top: 33.7381%; left: 38.1846%; --duration: 4.0376196208077655s; --delay: 3.1092769385131716s;"></div><div class="bg-star" style="width: 2.74094px; height: 2.74094px; top: 33.0485%; left: 87.3327%; --duration: 4.899734171523869s; --delay: 1.2463023724478077s;"></div><div class="bg-star" style="width: 2.97746px; height: 2.97746px; top: 86.8825%; left: 18.2717%; --duration: 3.9904305715936745s; --delay: 1.1950146236343602s;"></div><div class="bg-star" style="width: 3.22629px; height: 3.22629px; top: 78.4023%; left: 77.7816%; --duration: 4.908757227902064s; --delay: 1.659775330043296s;"></div><div class="bg-star" style="width: 2.66379px; height: 2.66379px; top: 40.3284%; left: 29.3898%; --duration: 3.197446121454882s; --delay: 1.120371593935746s;"></div><div class="bg-star" style="width: 3.25843px; height: 3.25843px; top: 15.2292%; left: 73.6091%; --duration: 4.810749436164285s; --delay: 3.0946004624895522s;"></div></div>
+
+    <!-- زر الإعدادات والتخصيص (أنيق وصغير في الزاوية العلوية اليسرى) -->
+    <button id="open-settings-btn" title="تخصيص الموقع وعرض الكود" class="fixed top-4 left-4 z-40 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-amber-200/70 hover:text-amber-300 backdrop-blur-md transition-all duration-300 shadow-lg border border-white/10">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+        </svg>
+    </button>
+
+    <!-- 1. شاشة القفل (Lock Screen) -->
+    <main id="lock-screen" class="relative z-10 w-full max-w-sm flex flex-col items-center text-center transition-all duration-700 opacity-0 scale-95 pointer-events-none hidden">
+        <h1 class="text-3xl sm:text-4xl font-extrabold leading-relaxed text-white drop-shadow-md mb-6">
+            في سما معمولة<br>لينا إحنا الاتنين
+        </h1>
+
+        <!-- هلال ذهبي متوهج -->
+        <div class="animate-float my-4">
+            <svg width="96" height="96" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_0_25px_rgba(250,204,21,0.75)]">
+                <path d="M68.5 74.2C48.8 74.2 32.8 58.2 32.8 38.5C32.8 27.6 37.7 17.8 45.4 11.3C28.8 14.3 16.2 28.8 16.2 46.3C16.2 66 32.2 82 51.9 82C65.4 82 77.2 74.5 83.2 63.4C78.9 70.1 74 74.2 68.5 74.2Z" fill="url(#moonGrad)"></path>
+                <defs>
+                    <linearGradient id="moonGrad" x1="16" y1="11" x2="83" y2="82" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#fef08a"></stop>
+                        <stop offset="0.5" stop-color="#facc15"></stop>
+                        <stop offset="1" stop-color="#eab308"></stop>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <!-- نموذج إدخال الباسورد -->
+        <form id="lock-form" class="w-full flex flex-col items-center gap-4 mt-6">
+            <div class="w-full relative">
+                <input id="password-input" type="password" inputmode="numeric" placeholder="الباسورد" class="w-full py-3.5 px-5 rounded-full bg-white/95 text-slate-900 placeholder-slate-400 text-center text-lg font-bold outline-none focus:ring-4 focus:ring-amber-400/50 shadow-xl transition-all animate-shake" autocomplete="off">
+            </div>
+            
+            <p id="error-msg" class="text-rose-300 text-sm font-semibold h-5 transition-opacity duration-300 opacity-0">
+                الباسورد مش صح، جرب تاني
+            </p>
+
+            <button type="submit" class="w-48 py-3.5 px-6 rounded-full bg-gradient-to-l from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-900 font-extrabold text-lg shadow-[0_8px_25px_rgba(250,204,21,0.35)] hover:shadow-[0_10px_30px_rgba(250,204,21,0.5)] active:scale-95 transition-all cursor-pointer">
+                افتح السما
+            </button>
+        </form>
+    </main>
+
+    <!-- 2. شاشة السماء التفاعلية (Interactive Sky Screen) -->
+    <main id="sky-screen" class="relative z-10 w-full max-w-md flex-col items-center text-center transition-all duration-1000 flex">
+        <!-- العنوان والعداد -->
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white drop-shadow-md">
+            نوّر نجومنا
+        </h2>
+        <p class="mt-2 text-lg font-semibold text-amber-200/90 tracking-wide">
+            <span id="progress-count">0</span> من 10
+        </p>
+
+        <!-- لوحة النجوم المكونة لشكل القلب (SVG Constellation) -->
+        <div class="relative w-full max-w-[340px] aspect-square my-3 flex items-center justify-center">
+            <svg id="constellation-svg" viewBox="0 0 320 300" class="w-full h-full overflow-visible">
+                <!-- خلفية القلب المتوهجة عند الاكتمال -->
+                <path id="heart-bg-path" class="heart-glow-bg" d="M 160 88 C 160 88, 128 38, 80 50 C 32 62, 22 118, 52 162 C 82 206, 160 260, 160 260 C 160 260, 238 206, 268 162 C 298 118, 288 62, 240 50 C 192 38, 160 88, 160 88 Z"></path>
+                
+                <!-- حاوية الخطوط المتصلة بين النجوم -->
+                <g id="lines-layer"><line x1="160" y1="88" x2="215" y2="50" id="line-0" class="constellation-line"></line><line x1="215" y1="50" x2="268" y2="85" id="line-1" class="constellation-line"></line><line x1="268" y1="85" x2="266" y2="152" id="line-2" class="constellation-line"></line><line x1="266" y1="152" x2="218" y2="212" id="line-3" class="constellation-line"></line><line x1="218" y1="212" x2="160" y2="260" id="line-4" class="constellation-line"></line><line x1="160" y1="260" x2="102" y2="212" id="line-5" class="constellation-line"></line><line x1="102" y1="212" x2="54" y2="152" id="line-6" class="constellation-line"></line><line x1="54" y1="152" x2="52" y2="85" id="line-7" class="constellation-line"></line><line x1="52" y1="85" x2="105" y2="50" id="line-8" class="constellation-line"></line><line x1="105" y1="50" x2="160" y2="88" id="line-9" class="constellation-line"></line></g>
+
+                <!-- حاوية النجوم الـ 10 -->
+                <g id="stars-layer"><g class="star-btn" data-index="0"><circle cx="160" cy="88" r="24" fill="transparent"></circle><path d="M 160.0 74.0 L 163.6 83.0 L 173.3 83.7 L 165.9 89.9 L 168.2 99.3 L 160.0 94.2 L 151.8 99.3 L 154.1 89.9 L 146.7 83.7 L 156.4 83.0 Z" id="star-shape-0" class="star-dim"></path></g><g class="star-btn" data-index="1"><circle cx="215" cy="50" r="24" fill="transparent"></circle><path d="M 215.0 36.0 L 218.6 45.0 L 228.3 45.7 L 220.9 51.9 L 223.2 61.3 L 215.0 56.2 L 206.8 61.3 L 209.1 51.9 L 201.7 45.7 L 211.4 45.0 Z" id="star-shape-1" class="star-dim"></path></g><g class="star-btn" data-index="2"><circle cx="268" cy="85" r="24" fill="transparent"></circle><path d="M 268.0 71.0 L 271.6 80.0 L 281.3 80.7 L 273.9 86.9 L 276.2 96.3 L 268.0 91.2 L 259.8 96.3 L 262.1 86.9 L 254.7 80.7 L 264.4 80.0 Z" id="star-shape-2" class="star-dim"></path></g><g class="star-btn" data-index="3"><circle cx="266" cy="152" r="24" fill="transparent"></circle><path d="M 266.0 138.0 L 269.6 147.0 L 279.3 147.7 L 271.9 153.9 L 274.2 163.3 L 266.0 158.2 L 257.8 163.3 L 260.1 153.9 L 252.7 147.7 L 262.4 147.0 Z" id="star-shape-3" class="star-dim"></path></g><g class="star-btn" data-index="4"><circle cx="218" cy="212" r="24" fill="transparent"></circle><path d="M 218.0 198.0 L 221.6 207.0 L 231.3 207.7 L 223.9 213.9 L 226.2 223.3 L 218.0 218.2 L 209.8 223.3 L 212.1 213.9 L 204.7 207.7 L 214.4 207.0 Z" id="star-shape-4" class="star-dim"></path></g><g class="star-btn" data-index="5"><circle cx="160" cy="260" r="24" fill="transparent"></circle><path d="M 160.0 246.0 L 163.6 255.0 L 173.3 255.7 L 165.9 261.9 L 168.2 271.3 L 160.0 266.2 L 151.8 271.3 L 154.1 261.9 L 146.7 255.7 L 156.4 255.0 Z" id="star-shape-5" class="star-dim"></path></g><g class="star-btn" data-index="6"><circle cx="102" cy="212" r="24" fill="transparent"></circle><path d="M 102.0 198.0 L 105.6 207.0 L 115.3 207.7 L 107.9 213.9 L 110.2 223.3 L 102.0 218.2 L 93.8 223.3 L 96.1 213.9 L 88.7 207.7 L 98.4 207.0 Z" id="star-shape-6" class="star-dim"></path></g><g class="star-btn" data-index="7"><circle cx="54" cy="152" r="24" fill="transparent"></circle><path d="M 54.0 138.0 L 57.6 147.0 L 67.3 147.7 L 59.9 153.9 L 62.2 163.3 L 54.0 158.2 L 45.8 163.3 L 48.1 153.9 L 40.7 147.7 L 50.4 147.0 Z" id="star-shape-7" class="star-dim"></path></g><g class="star-btn" data-index="8"><circle cx="52" cy="85" r="24" fill="transparent"></circle><path d="M 52.0 71.0 L 55.6 80.0 L 65.3 80.7 L 57.9 86.9 L 60.2 96.3 L 52.0 91.2 L 43.8 96.3 L 46.1 86.9 L 38.7 80.7 L 48.4 80.0 Z" id="star-shape-8" class="star-dim"></path></g><g class="star-btn" data-index="9"><circle cx="105" cy="50" r="24" fill="transparent"></circle><path d="M 105.0 36.0 L 108.6 45.0 L 118.3 45.7 L 110.9 51.9 L 113.2 61.3 L 105.0 56.2 L 96.8 61.3 L 99.1 51.9 L 91.7 45.7 L 101.4 45.0 Z" id="star-shape-9" class="star-dim"></path></g></g>
+            </svg>
+        </div>
+
+        <!-- منطقة عرض الرسالة الرومانسية لكل نجمة -->
+        <div class="w-full min-h-[76px] flex items-center justify-center px-3 mt-1">
+            <p id="star-message" class="text-lg sm:text-xl font-bold text-white/95 leading-relaxed drop-shadow-sm transition-all duration-300">
+                دوس على أي نجمة ✨
+            </p>
+        </div>
+
+        <!-- 3. قسم النهاية (Finale Section) -->
+        <section id="finale-section" class="w-full mt-5 hidden flex-col items-center gap-4 animate-fade-up">
+            <div class="w-24 h-px bg-gradient-to-r from-transparent via-amber-400/60 to-transparent mb-1"></div>
+            
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-amber-300 drop-shadow-[0_0_15px_rgba(250,204,21,0.45)] leading-snug">
+                من بين كل النجوم،<br>اخترتك إنت ❤️
+            </h3>
+
+            <!-- السؤال والأزرار (تُستبدل عند الضغط) -->
+            <div id="finale-question-box" class="flex flex-col items-center gap-4 mt-2 w-full">
+                <p class="text-lg font-semibold text-white/90">
+                    سنة <span id="finale-year-text">2027</span> لينا سوا؟
+                </p>
+                <div class="flex items-center justify-center gap-4 w-full">
+                    <button id="btn-yes-1" class="flex-1 max-w-[130px] py-3 px-6 rounded-full bg-gradient-to-l from-amber-400 to-yellow-300 text-slate-900 font-extrabold text-lg shadow-[0_6px_20px_rgba(250,204,21,0.35)] hover:scale-105 active:scale-95 transition-all cursor-pointer">
+                        أكيد
+                    </button>
+                    <button id="btn-yes-2" class="flex-1 max-w-[130px] py-3 px-6 rounded-full bg-gradient-to-l from-amber-400 to-yellow-300 text-slate-900 font-extrabold text-lg shadow-[0_6px_20px_rgba(250,204,21,0.35)] hover:scale-105 active:scale-95 transition-all cursor-pointer">
+                        طبعاً
+                    </button>
+                </div>
+            </div>
+
+            <!-- رسالة الاحتفال النهائية -->
+            <div id="finale-celebration-msg" class="hidden flex-col items-center gap-2 mt-2 animate-fade-up">
+                <p class="text-2xl sm:text-3xl font-extrabold text-white drop-shadow-[0_0_18px_rgba(251,191,36,0.65)]">
+                    كل سنة وإحنا سوا ❤️
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- نافذة التخصيص والإعدادات وعرض/نسخ الكود -->
+    <div id="settings-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-4 flex">
+        <div class="w-full max-w-md bg-[#161332] border border-amber-400/25 rounded-3xl p-6 shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-extrabold text-amber-300">تخصيص السماء</h3>
+                <button id="close-settings-btn" class="p-1.5 rounded-full hover:bg-white/10 text-white/70 hover:text-white transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- التبويبات الداخلية: تخصيص المحتوى / عرض ونسخ الكود -->
+            <div class="flex gap-2 mb-4 bg-white/5 p-1 rounded-2xl">
+                <button id="tab-edit-btn" type="button" class="flex-1 py-2 rounded-xl text-xs font-extrabold text-white/75 hover:text-white transition cursor-pointer">
+                    تعديل الرسائل والباسورد
+                </button>
+                <button id="tab-code-btn" type="button" class="flex-1 py-2 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-900 transition cursor-pointer">
+                    عرض / نسخ كود HTML
+                </button>
+            </div>
+
+            <!-- تبويب التعديل -->
+            <div id="panel-edit" class="overflow-y-auto custom-scroll pr-1 flex-col gap-4 flex-1 hidden">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-amber-200/80 mb-1">الباسورد</label>
+                        <input id="setting-password" type="text" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-sm outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-amber-200/80 mb-1">السنة (النهاية)</label>
+                        <input id="setting-year" type="text" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-sm outline-none focus:border-amber-400">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-amber-200/80 mb-2">الرسائل الـ 10 (رسالة لكل نجمة)</label>
+                    <div id="settings-messages-list" class="flex flex-col gap-2.5"><div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-amber-300 w-5 text-center">1</span>
+                    <input type="text" data-msg-idx="0" value="أول مرة اتقابلنا مكنتش أعرف إنك هتبقا حبيب ايامي وعمري كله" class="setting-msg-input flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-sm outline-none focus:border-amber-400">
+                </div><div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-amber-300 w-5 text-center">2</span>
+                    <input type="text" data-msg-idx="1" value="ضحكتك بتصلّح أي يوم وحش" class="setting-msg-input flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-sm outline-none focus:border-amber-400">
+                </div><div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-amber-300 w-5 text-center">3</span>
+                    <input type="text" data-msg-idx="2" value="بحب إنك فاكر تفاصيلي الصغيرة" class="setting-msg-input flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-sm outline-none focus:border-amber-400">
+                </div><div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-amber-300 w-5 text-center">4</span>
+                    <input type="text" data-msg-idx="3" value="حتى سكوتنا سوا حلو" class="setting-msg-input flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-sm outline-none focus:border-amber-400">
+                </div><div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-amber-300 w-5 text-center">5</span>
+                    <input type="text" data-msg-idx="4" value="إنت أول حد عايزه أحكيله كل حاجه" class="setting-msg-input flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-sm outline-none focus:border-amber-400">
+                </div><div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-amber-300 w-5 text-center">6</span>
+                    <input type="text" data-msg-idx="5" value="معاك بحس إني في الجنه اللي ربنا رزقني بيها وانا عايشه" class="setting-msg-input flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-sm outline-none focus:border-amber-400">
+                </div><div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-amber-300 w-5 text-center">7</span>
+                    <input type="text" data-msg-idx="6" value="خناقاتنا بتخلص، وإحنا لأ" class="setting-msg-input flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-sm outline-none focus:border-amber-400">
+                </div><div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-amber-300 w-5 text-center">8</span>
+                    <input type="text" data-msg-idx="7" value="لسه بفرح لما اسمك يظهر على موبايلي" class="setting-msg-input flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-sm outline-none focus:border-amber-400">
+                </div><div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-amber-300 w-5 text-center">9</span>
+                    <input type="text" data-msg-idx="8" value="عايزه أعمل معاك ذكريات اكتر" class="setting-msg-input flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-sm outline-none focus:border-amber-400">
+                </div><div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-amber-300 w-5 text-center">10</span>
+                    <input type="text" data-msg-idx="9" value="ولو الزمن رجع، هختارك تاني" class="setting-msg-input flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-sm outline-none focus:border-amber-400">
+                </div></div>
+                </div>
+            </div>
+
+            <!-- تبويب عرض ونسخ الكود الكامل -->
+            <div id="panel-code" class="overflow-y-auto custom-scroll flex-col gap-3 flex-1 flex">
+                <p class="text-xs text-white/75 leading-relaxed">
+                    يمكنك نسخ كود الصفحة بالكامل وحفظه في ملف باسم <span class="text-amber-300 font-bold" dir="ltr">index.html</span> لرفعه مباشرة:
+                </p>
+                <div class="flex gap-2">
+                    <button id="copy-html-btn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-200 font-bold text-xs transition cursor-pointer">
+                        نسخ الكود بالكامل
+                    </button>
+                    <button id="download-html-btn" type="button" class="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition cursor-pointer">
+                        تحميل index.html
+                    </button>
+                </div>
+                <span id="copy-status-msg" class="text-xs text-emerald-300 font-bold h-4"></span>
+                <textarea id="html-source-viewer" readonly="" dir="ltr" class="w-full h-52 p-3 rounded-xl bg-black/50 border border-white/10 text-amber-100/90 text-[11px] font-mono leading-relaxed outline-none resize-none custom-scroll"></textarea>
+            </div>
+
+            <div id="edit-actions-footer" class="flex items-center gap-3 mt-5 pt-3 border-t border-white/10 hidden">
+                <button id="save-settings-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-l from-amber-400 to-yellow-300 text-slate-900 font-extrabold text-sm hover:opacity-95 transition cursor-pointer">
+                    حفظ التغييرات
+                </button>
+                <button id="reset-settings-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white/80 font-semibold text-sm transition cursor-pointer">
+                    افتراضي
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- الإعدادات والبيانات الافتراضية ---
+        const DEFAULT_DATA = {
+            password: "2027",
+            year: "2027",
+            messages: [
+                "أول مرة اتكلمنا، ماكنتش أعرف إنك هتبقى يومي كله",
+                "ضحكتك بتصلّح أي يوم وحش",
+                "بحب إنك فاكر تفاصيلي الصغيرة",
+                "حتى سكوتنا سوا حلو",
+                "إنت أول حد عايز أحكيله",
+                "معاك بحس إني في بيتي",
+                "خناقاتنا بتخلص، وإحنا لأ",
+                "لسه بفرح لما اسمك يظهر على موبايلي",
+                "عايز أعمل معاك ذكريات اكتر",
+                "ولو الزمن رجع، هختارك تاني"
+            ]
+        };
+
+        // تحميل البيانات من localStorage أو استخدام الافتراضية
+        function loadAppData() {
+            try {
+                const saved = localStorage.getItem('skyForUsData');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed.password && parsed.year && Array.isArray(parsed.messages) && parsed.messages.length === 10) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn("تعذر قراءة البيانات من localStorage:", e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        let appData = loadAppData();
+        let litStars = new Set();
+
+        // إحداثيات الـ 10 نجوم لتشكيل قلب متناسق وجميل
+        const starCoords = [
+            { x: 160, y: 88 },  // 0: المنتصف العلوي للقلب
+            { x: 215, y: 50 },  // 1: أعلى اليمين
+            { x: 268, y: 85 },  // 2: أقصى اليمين العلوي
+            { x: 266, y: 152 }, // 3: اليمين الأوسط
+            { x: 218, y: 212 }, // 4: اليمين السفلي
+            { x: 160, y: 260 }, // 5: قاعدة القلب
+            { x: 102, y: 212 }, // 6: اليسار السفلي
+            { x: 54,  y: 152 }, // 7: اليسار الأوسط
+            { x: 52,  y: 85 },  // 8: أقصى اليسار العلوي
+            { x: 105, y: 50 }   // 9: أعلى اليسار
+        ];
+
+        // --- توليد صوت نغمة ناعمة (Chime) باستخدام Web Audio API ---
+        let audioCtx = null;
+        function playStarChime(stepIndex) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                // سلم موسيقي هادئ ورومانسي يتصاعد مع كل نجمة
+                const notes = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50, 1174.66, 1318.51];
+                const freq = notes[stepIndex % notes.length];
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+                gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 0.04);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.1);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 1.15);
+            } catch (err) {
+                // تجاهل في حال منع المتصفح الصوت
+            }
+        }
+
+        // --- إنشاء نجوم الخلفية المتلألئة ---
+        function createBackgroundStars() {
+            const container = document.getElementById('bg-stars-container');
+            container.innerHTML = '';
+            const count = 65;
+            for (let i = 0; i < count; i++) {
+                const star = document.createElement('div');
+                star.className = 'bg-star';
+                const size = Math.random() * 2.5 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`);
+                star.style.setProperty('--delay', `${Math.random() * 4}s`);
+                container.appendChild(star);
+            }
+        }
+
+        // --- رسم النجمة الخماسية ---
+        function getStarPath(cx, cy, outerR, innerR) {
+            let path = "";
+            for (let i = 0; i < 10; i++) {
+                const angle = (i * Math.PI) / 5 - Math.PI / 2;
+                const r = i % 2 === 0 ? outerR : innerR;
+                const x = cx + Math.cos(angle) * r;
+                const y = cy + Math.sin(angle) * r;
+                path += (i === 0 ? "M " : "L ") + x.toFixed(1) + " " + y.toFixed(1) + " ";
+            }
+            return path + "Z";
+        }
+
+        // --- بناء لوحة النجوم والخطوط ---
+        function buildConstellation() {
+            const linesLayer = document.getElementById('lines-layer');
+            const starsLayer = document.getElementById('stars-layer');
+            linesLayer.innerHTML = '';
+            starsLayer.innerHTML = '';
+
+            // 1. إنشاء الخطوط المخفية التي تصل بين النجوم
+            for (let i = 0; i < starCoords.length; i++) {
+                const p1 = starCoords[i];
+                const p2 = starCoords[(i + 1) % starCoords.length];
+                const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                line.setAttribute("x1", p1.x);
+                line.setAttribute("y1", p1.y);
+                line.setAttribute("x2", p2.x);
+                line.setAttribute("y2", p2.y);
+                line.setAttribute("id", `line-${i}`);
+                line.setAttribute("class", "constellation-line");
+                linesLayer.appendChild(line);
+            }
+
+            // 2. إنشاء النجوم التفاعلية الـ 10
+            starCoords.forEach((pt, idx) => {
+                const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                g.setAttribute("class", "star-btn");
+                g.setAttribute("data-index", idx);
+
+                // منطقة لمس أكبر غير مرئية لسهولة الضغط على الموبايل
+                const hitArea = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                hitArea.setAttribute("cx", pt.x);
+                hitArea.setAttribute("cy", pt.y);
+                hitArea.setAttribute("r", "24");
+                hitArea.setAttribute("fill", "transparent");
+
+                // شكل النجمة المرئي
+                const starPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                starPath.setAttribute("d", getStarPath(pt.x, pt.y, 14, 6.2));
+                starPath.setAttribute("id", `star-shape-${idx}`);
+                starPath.setAttribute("class", litStars.has(idx) ? "star-lit" : "star-dim");
+
+                g.appendChild(hitArea);
+                g.appendChild(starPath);
+
+                g.addEventListener('click', () => handleStarClick(idx));
+                starsLayer.appendChild(g);
+            });
+
+            updateLinesAndFinale();
+        }
+
+        // --- التعامل مع الضغط على نجمة ---
+        function handleStarClick(idx) {
+            litStars.add(idx);
+
+            const starShape = document.getElementById(`star-shape-${idx}`);
+            if (starShape) {
+                starShape.setAttribute("class", "star-lit");
+            }
+
+            // تحديث العداد
+            document.getElementById('progress-count').textContent = litStars.size;
+
+            // تشغيل النغمة
+            playStarChime(litStars.size - 1);
+
+            // تحديث الرسالة الرومانسية مع حركة Fade Up ناعمة
+            const msgEl = document.getElementById('star-message');
+            msgEl.classList.remove('animate-fade-up');
+            void msgEl.offsetWidth;
+            msgEl.textContent = appData.messages[idx] || DEFAULT_DATA.messages[idx];
+            msgEl.classList.add('animate-fade-up');
+
+            // تحديث الخطوط والنهاية
+            updateLinesAndFinale();
+        }
+
+        // --- إظهار الخطوط المتصلة وقسم النهاية ---
+        function updateLinesAndFinale() {
+            for (let i = 0; i < starCoords.length; i++) {
+                const nextIdx = (i + 1) % starCoords.length;
+                const lineEl = document.getElementById(`line-${i}`);
+                if (lineEl) {
+                    if (litStars.has(i) && litStars.has(nextIdx)) {
+                        lineEl.classList.add('visible');
+                    } else {
+                        lineEl.classList.remove('visible');
+                    }
+                }
+            }
+
+            // عند اكتمال الـ 10 نجوم
+            if (litStars.size === 10) {
+                document.getElementById('heart-bg-path').classList.add('visible');
+                const finale = document.getElementById('finale-section');
+                document.getElementById('finale-year-text').textContent = appData.year;
+                if (finale.classList.contains('hidden')) {
+                    finale.classList.remove('hidden');
+                    finale.classList.add('flex');
+                }
+            }
+        }
+
+        // --- تأثير الاحتفال (قلوب ونجوم ذهبية متطايرة) ---
+        function launchCelebration() {
+            const emojis = ['❤️', '✨', '💛', '🌟', '💖'];
+            for (let i = 0; i < 40; i++) {
+                setTimeout(() => {
+                    const p = document.createElement('div');
+                    p.className = 'celebration-particle';
+                    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    p.style.left = `${Math.random() * 96}vw`;
+                    p.style.fontSize = `${Math.random() * 18 + 16}px`;
+                    p.style.setProperty('--dur', `${Math.random() * 2.5 + 2.5}s`);
+                    document.body.appendChild(p);
+
+                    setTimeout(() => p.remove(), 5500);
+                }, i * 70);
+            }
+
+            // تشغيل سلسلة نغمات احتفالية سريعة
+            [0, 2, 4, 7, 9].forEach((n, idx) => {
+                setTimeout(() => playStarChime(n), idx * 110);
+            });
+
+            // استبدال السؤال والأزرار برسالة الاحتفال
+            document.getElementById('finale-question-box').classList.add('hidden');
+            const celMsg = document.getElementById('finale-celebration-msg');
+            celMsg.classList.remove('hidden');
+            celMsg.classList.add('flex');
+        }
+
+        // --- منطق شاشة القفل ---
+        const lockForm = document.getElementById('lock-form');
+        const passwordInput = document.getElementById('password-input');
+        const errorMsg = document.getElementById('error-msg');
+        const lockScreen = document.getElementById('lock-screen');
+        const skyScreen = document.getElementById('sky-screen');
+
+        lockForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const entered = passwordInput.value.trim();
+
+            if (entered === appData.password) {
+                errorMsg.classList.add('opacity-0');
+                playStarChime(4);
+
+                // انتقال سلس من شاشة القفل إلى السماء
+                lockScreen.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+                setTimeout(() => {
+                    lockScreen.classList.add('hidden');
+                    skyScreen.classList.remove('hidden');
+                    skyScreen.classList.add('flex');
+                    setTimeout(() => {
+                        skyScreen.classList.remove('opacity-0');
+                    }, 50);
+                }, 500);
+            } else {
+                // اهتزاز ورسالة خطأ
+                errorMsg.classList.remove('opacity-0');
+                passwordInput.classList.remove('animate-shake');
+                void passwordInput.offsetWidth;
+                passwordInput.classList.add('animate-shake');
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
+        });
+
+        // ربط أزرار النهاية
+        document.getElementById('btn-yes-1').addEventListener('click', launchCelebration);
+        document.getElementById('btn-yes-2').addEventListener('click', launchCelebration);
+
+        // --- منطق نافذة التخصيص والإعدادات وعرض/نسخ الكود ---
+        const settingsModal = document.getElementById('settings-modal');
+        const openSettingsBtn = document.getElementById('open-settings-btn');
+        const closeSettingsBtn = document.getElementById('close-settings-btn');
+        const saveSettingsBtn = document.getElementById('save-settings-btn');
+        const resetSettingsBtn = document.getElementById('reset-settings-btn');
+        const tabEditBtn = document.getElementById('tab-edit-btn');
+        const tabCodeBtn = document.getElementById('tab-code-btn');
+        const panelEdit = document.getElementById('panel-edit');
+        const panelCode = document.getElementById('panel-code');
+        const editActionsFooter = document.getElementById('edit-actions-footer');
+        const htmlSourceViewer = document.getElementById('html-source-viewer');
+        const copyHtmlBtn = document.getElementById('copy-html-btn');
+        const downloadHtmlBtn = document.getElementById('download-html-btn');
+        const copyStatusMsg = document.getElementById('copy-status-msg');
+
+        function populateSettingsModal() {
+            document.getElementById('setting-password').value = appData.password;
+            document.getElementById('setting-year').value = appData.year;
+
+            const listContainer = document.getElementById('settings-messages-list');
+            listContainer.innerHTML = '';
+
+            appData.messages.forEach((msg, idx) => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center gap-2';
+                div.innerHTML = `
+                    <span class="text-xs font-bold text-amber-300 w-5 text-center">${idx + 1}</span>
+                    <input type="text" data-msg-idx="${idx}" value="${msg.replace(/"/g, '&quot;')}" class="setting-msg-input flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-sm outline-none focus:border-amber-400">
+                `;
+                listContainer.appendChild(div);
+            });
+        }
+
+        function switchToTab(tabName) {
+            copyStatusMsg.textContent = '';
+            if (tabName === 'edit') {
+                tabEditBtn.className = 'flex-1 py-2 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-900 transition cursor-pointer';
+                tabCodeBtn.className = 'flex-1 py-2 rounded-xl text-xs font-extrabold text-white/75 hover:text-white transition cursor-pointer';
+                panelEdit.classList.remove('hidden');
+                panelEdit.classList.add('flex');
+                panelCode.classList.add('hidden');
+                panelCode.classList.remove('flex');
+                editActionsFooter.classList.remove('hidden');
+            } else {
+                tabCodeBtn.className = 'flex-1 py-2 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-900 transition cursor-pointer';
+                tabEditBtn.className = 'flex-1 py-2 rounded-xl text-xs font-extrabold text-white/75 hover:text-white transition cursor-pointer';
+                panelCode.classList.remove('hidden');
+                panelCode.classList.add('flex');
+                panelEdit.classList.add('hidden');
+                panelEdit.classList.remove('flex');
+                editActionsFooter.classList.add('hidden');
+                htmlSourceViewer.value = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            }
+        }
+
+        tabEditBtn.addEventListener('click', () => switchToTab('edit'));
+        tabCodeBtn.addEventListener('click', () => switchToTab('code'));
+
+        copyHtmlBtn.addEventListener('click', () => {
+            try {
+                htmlSourceViewer.select();
+                htmlSourceViewer.setSelectionRange(0, htmlSourceViewer.value.length);
+                document.execCommand('copy');
+                copyStatusMsg.textContent = 'تم نسخ كود HTML بالكامل!';
+            } catch (err) {
+                copyStatusMsg.textContent = 'حدد الكود داخل المربع وانسخه يدوياً.';
+            }
+        });
+
+        downloadHtmlBtn.addEventListener('click', () => {
+            try {
+                const content = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+                const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                copyStatusMsg.textContent = 'تم تحميل ملف index.html';
+            } catch (err) {
+                copyStatusMsg.textContent = 'تعذر التحميل المباشر، انسخ الكود من المربع.';
+            }
+        });
+
+        openSettingsBtn.addEventListener('click', () => {
+            populateSettingsModal();
+            switchToTab('edit');
+            settingsModal.classList.remove('hidden');
+            settingsModal.classList.add('flex');
+        });
+
+        closeSettingsBtn.addEventListener('click', () => {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        });
+
+        saveSettingsBtn.addEventListener('click', () => {
+            const newPass = document.getElementById('setting-password').value.trim() || DEFAULT_DATA.password;
+            const newYear = document.getElementById('setting-year').value.trim() || DEFAULT_DATA.year;
+            const newMsgs = [];
+
+            document.querySelectorAll('.setting-msg-input').forEach((input, idx) => {
+                newMsgs.push(input.value.trim() || DEFAULT_DATA.messages[idx]);
+            });
+
+            appData = {
+                password: newPass,
+                year: newYear,
+                messages: newMsgs
+            };
+
+            try {
+                localStorage.setItem('skyForUsData', JSON.stringify(appData));
+            } catch (e) {
+                console.warn("تعذر حفظ البيانات في localStorage:", e);
+            }
+            document.getElementById('finale-year-text').textContent = appData.year;
+
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        });
+
+        resetSettingsBtn.addEventListener('click', () => {
+            appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            try {
+                localStorage.removeItem('skyForUsData');
+            } catch (e) {
+                console.warn("تعذر مسح البيانات من localStorage:", e);
+            }
+            populateSettingsModal();
+            document.getElementById('finale-year-text').textContent = appData.year;
+        });
+
+        // --- تشغيل التطبيق عند التحميل ---
+        window.addEventListener('DOMContentLoaded', () => {
+            createBackgroundStars();
+            buildConstellation();
+        });
+    </script>
+
+</body></html>
